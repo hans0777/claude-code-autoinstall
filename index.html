@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code 자동 설치 패키지 — 코딩 경험 없어도 OK</title>
+  <meta name="description" content="ChatGPT처럼 대화하면 내 컴퓨터의 파일·앱·웹사이트를 직접 다뤄주는 Claude Code. 코딩 0줄 몰라도 30분이면 설치 끝.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+    html { -webkit-text-size-adjust: 100%; line-height: 1.5; scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans KR', Inter, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background: #fff;
+      color: #000;
+      letter-spacing: -0.02em;
+      overflow-x: hidden;
+    }
+
+    /* ----- Buttons ----- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 600;
+      border-radius: 9999px;
+      transition: transform 0.15s cubic-bezier(.4,0,.2,1), background 0.15s cubic-bezier(.4,0,.2,1), color 0.15s cubic-bezier(.4,0,.2,1), box-shadow 0.15s cubic-bezier(.4,0,.2,1), opacity 0.15s cubic-bezier(.4,0,.2,1);
+      cursor: pointer;
+      outline: none;
+      white-space: nowrap;
+      user-select: none;
+      position: relative;
+    }
+    .btn-primary { background: #000; color: #fff; }
+    .btn-primary:hover { background: #1a1a1a; transform: scale(1.02); }
+    .btn-primary:focus-visible { box-shadow: 0 0 0 3px rgba(0,0,0,0.25); }
+    .btn-primary:active { transform: scale(0.98); background: #333; }
+
+    .btn-outline { background: transparent; color: #000; border: 1.5px solid #000; }
+    .btn-outline:hover { background: #000; color: #fff; transform: scale(1.02); }
+    .btn-outline:focus-visible { box-shadow: 0 0 0 3px rgba(0,0,0,0.15); }
+    .btn-outline:active { transform: scale(0.98); }
+
+    .btn-invert { background: #fff; color: #000; }
+    .btn-invert:hover { background: #f0f0f0; transform: scale(1.02); }
+    .btn-invert:focus-visible { box-shadow: 0 0 0 3px rgba(255,255,255,0.4); }
+    .btn-invert:active { transform: scale(0.98); }
+
+    .btn-ghost-invert { background: transparent; color: #fff; border: 1.5px solid #fff; }
+    .btn-ghost-invert:hover { background: #fff; color: #000; transform: scale(1.02); }
+    .btn-ghost-invert:focus-visible { box-shadow: 0 0 0 3px rgba(255,255,255,0.3); }
+    .btn-ghost-invert:active { transform: scale(0.98); }
+
+    /* CTA pulse glow */
+    .btn-pulse::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      background: radial-gradient(closest-side, rgba(255,255,255,0.5), transparent 70%);
+      animation: pulseGlow 2.4s cubic-bezier(.4,0,.2,1) infinite;
+      z-index: -1;
+      pointer-events: none;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50%      { opacity: 1;    transform: scale(1.08); }
+    }
+
+    /* ----- Tags ----- */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #000;
+      padding: 5px 12px;
+      border: 1px solid #000;
+      border-radius: 9999px;
+      background: #fff;
+    }
+    .tag-invert { color: #fff; border-color: #fff; background: transparent; }
+    .tag-muted { color: #666; border-color: #e5e5e5; background: #fafafa; }
+
+    /* ----- Numbered badges ----- */
+    .num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      background: #000;
+      color: #fff;
+      font-family: Inter, sans-serif;
+      font-weight: 800;
+      font-size: 1.125rem;
+      letter-spacing: 0;
+      flex-shrink: 0;
+    }
+
+    /* ----- Cards ----- */
+    .card {
+      border: 1px solid #e5e5e5;
+      border-radius: 20px;
+      background: #fff;
+      transition: border-color 0.2s ease, transform 0.25s cubic-bezier(.4,0,.2,1), box-shadow 0.25s ease;
+    }
+    .card:hover {
+      border-color: #000;
+      transform: translateY(-3px);
+      box-shadow: 0 18px 40px -24px rgba(0,0,0,0.25);
+    }
+
+    .divider { width: 100%; height: 1px; background: #e5e5e5; }
+
+    /* ----- Cowork wireframe mockup ----- */
+    .mockup-window {
+      border: 1.5px solid #000;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 30px 60px -30px rgba(0,0,0,0.25);
+    }
+    .mockup-titlebar {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+      border-bottom: 1px solid #e5e5e5;
+      background: #fafafa;
+      align-items: center;
+    }
+    .mockup-dot { width: 11px; height: 11px; border-radius: 9999px; border: 1.2px solid #000; }
+    .tab-pill {
+      padding: 6px 14px;
+      border: 1.5px solid #000;
+      border-radius: 9999px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      background: #fff;
+      color: #000;
+      transition: all 0.2s ease;
+    }
+    .tab-pill.active {
+      background: #000;
+      color: #fff;
+      box-shadow: 0 0 0 0 rgba(0,0,0,0.4);
+      animation: tabPulse 2s ease-in-out infinite;
+    }
+    @keyframes tabPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0,0,0,0.25); }
+      50%      { box-shadow: 0 0 0 6px rgba(0,0,0,0); }
+    }
+
+    /* Drop zone with floating file animation */
+    .drop-zone {
+      border: 2px dashed #000;
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      background: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .drop-zone::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.04), transparent 60%);
+      animation: dropPulse 2.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes dropPulse {
+      0%, 100% { opacity: 0; }
+      50%      { opacity: 1; }
+    }
+    .drop-file-icon {
+      animation: floatDrop 2.6s cubic-bezier(.45,.05,.55,.95) infinite;
+      transform-origin: center;
+    }
+    @keyframes floatDrop {
+      0%   { transform: translateY(-12px) scale(1); opacity: 0.7; }
+      40%  { transform: translateY(0) scale(1.06); opacity: 1; }
+      55%  { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-12px) scale(1); opacity: 0.7; }
+    }
+
+    /* Animated typing for chat input */
+    .typing-line {
+      overflow: hidden;
+      white-space: nowrap;
+      animation: typingLoop 6s steps(28, end) infinite;
+      display: inline-block;
+      max-width: 100%;
+    }
+    @keyframes typingLoop {
+      0%, 6%   { width: 0; }
+      45%, 65% { width: 22ch; }
+      95%, 100%{ width: 0; }
+    }
+    .blink-caret {
+      display: inline-block;
+      width: 1.5px;
+      height: 1em;
+      background: #000;
+      animation: blink 0.9s step-end infinite;
+      vertical-align: text-bottom;
+    }
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    /* Send button bounce on chat */
+    .send-btn-anim {
+      animation: sendBounce 6s ease-in-out infinite;
+    }
+    @keyframes sendBounce {
+      0%, 60%   { transform: scale(1); }
+      65%       { transform: scale(0.85); }
+      72%, 78%  { transform: scale(1.12); }
+      85%, 100% { transform: scale(1); }
+    }
+
+    /* ----- Scroll-reveal ----- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s cubic-bezier(.2,.7,.2,1), transform 0.8s cubic-bezier(.2,.7,.2,1);
+    }
+    .reveal.is-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-stagger > *.reveal { transition-delay: 0s; }
+    .reveal-stagger > *.reveal.is-in:nth-child(1) { transition-delay: 0.05s; }
+    .reveal-stagger > *.reveal.is-in:nth-child(2) { transition-delay: 0.15s; }
+    .reveal-stagger > *.reveal.is-in:nth-child(3) { transition-delay: 0.25s; }
+    .reveal-stagger > *.reveal.is-in:nth-child(4) { transition-delay: 0.35s; }
+    .reveal-stagger > *.reveal.is-in:nth-child(5) { transition-delay: 0.45s; }
+    .reveal-stagger > *.reveal.is-in:nth-child(6) { transition-delay: 0.55s; }
+    .reveal-stagger > *.reveal.is-in:nth-child(7) { transition-delay: 0.65s; }
+    .reveal-stagger > *.reveal.is-in:nth-child(8) { transition-delay: 0.75s; }
+
+    /* ----- Hero word-by-word reveal ----- */
+    .reveal-words { display: inline; }
+    .reveal-words .word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(0.25em);
+      animation: wordIn 0.65s cubic-bezier(.2,.7,.2,1) forwards;
+    }
+    .reveal-words .word:nth-child(1) { animation-delay: 0.05s; }
+    .reveal-words .word:nth-child(2) { animation-delay: 0.18s; }
+    .reveal-words .word:nth-child(3) { animation-delay: 0.31s; }
+    .reveal-words .word:nth-child(4) { animation-delay: 0.44s; }
+    .reveal-words .word:nth-child(5) { animation-delay: 0.57s; }
+    @keyframes wordIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Underline draw */
+    .underline-draw {
+      position: relative;
+      display: inline-block;
+    }
+    .underline-draw::after {
+      content: "";
+      position: absolute;
+      left: 0; bottom: -2px;
+      height: 6px;
+      background: #000;
+      width: 0;
+      animation: drawLine 1.1s 0.95s cubic-bezier(.7,0,.3,1) forwards;
+    }
+    @media (max-width: 640px) {
+      .underline-draw::after { height: 4px; bottom: 0; }
+    }
+    @keyframes drawLine {
+      to { width: 100%; }
+    }
+
+    /* Hero blob backdrop */
+    .hero-blob {
+      position: absolute;
+      pointer-events: none;
+      border-radius: 9999px;
+      filter: blur(70px);
+      opacity: 0.25;
+      animation: floatBlob 18s ease-in-out infinite;
+    }
+    .hero-blob.b1 { width: 380px; height: 380px; background: #f0f0f0; top: -120px; right: -120px; }
+    .hero-blob.b2 { width: 260px; height: 260px; background: #e5e5e5; top: 40%; left: -80px; animation-delay: -7s; }
+    @keyframes floatBlob {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%      { transform: translate(20px, -30px) scale(1.05); }
+      66%      { transform: translate(-15px, 25px) scale(0.95); }
+    }
+
+    /* Subtle grid background pattern */
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 80%);
+    }
+
+    /* Number counter */
+    .count-up { font-variant-numeric: tabular-nums; }
+
+    /* FAQ */
+    details summary { cursor: pointer; list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+    details[open] .faq-plus { transform: rotate(45deg); }
+    details[open] .faq-content {
+      animation: faqOpen 0.4s cubic-bezier(.2,.7,.2,1);
+    }
+    @keyframes faqOpen {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .faq-plus { transition: transform 0.25s cubic-bezier(.4,0,.2,1); display: inline-block; }
+
+    /* Marquee tag strip */
+    .marquee {
+      display: flex;
+      width: max-content;
+      animation: marqueeMove 28s linear infinite;
+      gap: 16px;
+    }
+    @keyframes marqueeMove {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    .marquee-item {
+      flex-shrink: 0;
+      padding: 8px 18px;
+      border: 1px solid #000;
+      border-radius: 9999px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Use case card hover tilt */
+    .usecase-card {
+      transition: transform 0.3s cubic-bezier(.4,0,.2,1), box-shadow 0.3s ease;
+    }
+    .usecase-card:hover {
+      transform: translateY(-4px) rotate(-0.4deg);
+      box-shadow: 0 24px 50px -28px rgba(0,0,0,0.3);
+    }
+
+    .copy-block {
+      font-family: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.8125rem;
+      letter-spacing: 0;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============ Top Nav ============ -->
+<header class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-[#f0f0f0]">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between">
+    <a href="#top" class="font-extrabold tracking-tighter text-base sm:text-lg">CLAUDE CODE · 자동 설치 패키지</a>
+    <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-[#444]">
+      <a href="#what" class="hover:text-black">이게 뭐예요?</a>
+      <a href="#flow" class="hover:text-black">설치 흐름</a>
+      <a href="#quickstart" class="hover:text-black">빠른 시작</a>
+      <a href="#faq" class="hover:text-black">자주 묻는 질문</a>
+    </nav>
+    <a href="claude-code-package.zip" download="claude-code-package.zip" class="btn btn-primary text-sm px-5 py-2">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14"/><path d="M5 12l7 7 7-7"/><path d="M5 21h14"/></svg>
+      다운로드
+    </a>
+  </div>
+</header>
+
+<!-- ============ Hero ============ -->
+<section id="top" class="relative overflow-hidden">
+  <div class="hero-blob b1"></div>
+  <div class="hero-blob b2"></div>
+  <div class="absolute inset-0 grid-bg pointer-events-none"></div>
+
+  <div class="relative max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-20 sm:pb-28">
+    <div class="flex flex-col items-start max-w-4xl">
+      <span class="tag mb-6 reveal">
+        <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" fill="#000"/></svg>
+        코딩 한 줄 몰라도 OK
+      </span>
+
+      <h1 class="font-black tracking-tighter text-[2.5rem] sm:text-6xl lg:text-7xl leading-[1.05]">
+        <span class="reveal-words">
+          <span class="word">클로드</span>
+          <span class="word">코드,</span>
+        </span>
+        <br>
+        <span class="reveal-words">
+          <span class="word"><span class="underline-draw">자동으로</span></span>
+          <span class="word"><span class="underline-draw" style="animation-delay: 1.05s">설치</span></span>
+          <span class="word">하세요.</span>
+        </span>
+      </h1>
+
+      <p class="mt-7 text-lg sm:text-xl text-[#333] leading-relaxed max-w-2xl reveal">
+        <strong>ChatGPT처럼 대화</strong>하면 내 컴퓨터의 <strong>파일·앱·웹사이트</strong>를 직접 다뤄줘요.<br class="hidden sm:block">
+        설치는 <strong>Cowork</strong>가 알아서 해주니까, 당신은 질문에 답만 하면 됩니다.
+      </p>
+
+      <div class="mt-10 flex flex-wrap items-center gap-3 reveal">
+        <a href="claude-code-package.zip" download="claude-code-package.zip" class="btn btn-primary px-7 py-4 text-base">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14"/><path d="M5 12l7 7 7-7"/><path d="M5 21h14"/></svg>
+          무료 패키지 받기
+        </a>
+        <a href="#what" class="btn btn-outline px-7 py-4 text-base">먼저 이게 뭔지 보기</a>
+      </div>
+      <p class="mt-3 text-xs text-[#777] reveal">무료 · 가입 없음 · 27KB ZIP · Mac/Windows 모두 지원</p>
+
+      <!-- Quick stats with count-up -->
+      <div class="mt-14 grid grid-cols-3 gap-6 sm:gap-12 w-full max-w-2xl border-t border-[#e5e5e5] pt-8 reveal-stagger">
+        <div class="reveal">
+          <div class="font-black text-3xl sm:text-4xl tracking-tighter">
+            <span class="count-up" data-count-to="3">0</span><span class="text-base align-top ml-0.5">단계</span>
+          </div>
+          <div class="mt-1 text-xs sm:text-sm text-[#666]">사용자가 할 일</div>
+        </div>
+        <div class="reveal">
+          <div class="font-black text-3xl sm:text-4xl tracking-tighter">
+            <span class="count-up" data-count-to="30">0</span><span class="text-base align-top ml-0.5">분~</span>
+          </div>
+          <div class="mt-1 text-xs sm:text-sm text-[#666]">자동 설치 소요</div>
+        </div>
+        <div class="reveal">
+          <div class="font-black text-3xl sm:text-4xl tracking-tighter">
+            <span class="count-up" data-count-to="0">0</span><span class="text-base align-top ml-0.5">원</span>
+          </div>
+          <div class="mt-1 text-xs sm:text-sm text-[#666]">패키지 가격</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Marquee strip -->
+  <div class="border-y border-black bg-black text-white overflow-hidden">
+    <div class="py-3 marquee">
+      <span class="marquee-item border-white">유튜브 스크립트 자동 작성</span>
+      <span class="marquee-item border-white">엑셀·CSV 데이터 정리</span>
+      <span class="marquee-item border-white">웹사이트 트렌드 자동 수집</span>
+      <span class="marquee-item border-white">이메일 답장 초안</span>
+      <span class="marquee-item border-white">블로그 SEO 최적화</span>
+      <span class="marquee-item border-white">자료조사 자동화</span>
+      <span class="marquee-item border-white">PPT 초안 작성</span>
+      <!-- duplicate for seamless loop -->
+      <span class="marquee-item border-white" aria-hidden="true">유튜브 스크립트 자동 작성</span>
+      <span class="marquee-item border-white" aria-hidden="true">엑셀·CSV 데이터 정리</span>
+      <span class="marquee-item border-white" aria-hidden="true">웹사이트 트렌드 자동 수집</span>
+      <span class="marquee-item border-white" aria-hidden="true">이메일 답장 초안</span>
+      <span class="marquee-item border-white" aria-hidden="true">블로그 SEO 최적화</span>
+      <span class="marquee-item border-white" aria-hidden="true">자료조사 자동화</span>
+      <span class="marquee-item border-white" aria-hidden="true">PPT 초안 작성</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Section: What is Claude Code? ============ -->
+<section id="what" class="bg-white">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
+    <div class="max-w-3xl reveal">
+      <span class="tag-muted tag mb-5">먼저 알고 가기</span>
+      <h2 class="font-black tracking-tighter text-3xl sm:text-5xl leading-[1.1]">
+        Claude Code가<br>대체 뭔가요?
+      </h2>
+      <p class="mt-6 text-lg text-[#444] leading-relaxed">
+        한 줄로 말하면, <strong>"내 컴퓨터를 직접 다룰 수 있는 ChatGPT"</strong>입니다.
+      </p>
+    </div>
+
+    <!-- Comparison -->
+    <div class="mt-12 grid md:grid-cols-2 gap-5 reveal-stagger">
+      <div class="card p-7 sm:p-8 reveal">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-full border-2 border-[#e5e5e5] flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <span class="font-bold text-[#666] uppercase tracking-wider text-xs">기존 AI (ChatGPT 등)</span>
+        </div>
+        <p class="text-[#555] leading-relaxed">
+          답을 글로만 알려줘요. 결과를 받아서 <strong>내가 다시 복붙·수정</strong>해야 합니다.
+        </p>
+        <ul class="mt-4 space-y-2 text-[0.95rem] text-[#666]">
+          <li class="flex gap-2"><span class="text-[#bbb]">·</span> 코드 → 받아서 직접 실행</li>
+          <li class="flex gap-2"><span class="text-[#bbb]">·</span> 글 → 받아서 직접 붙여넣기</li>
+          <li class="flex gap-2"><span class="text-[#bbb]">·</span> 자료 → 받아서 직접 정리</li>
+        </ul>
+      </div>
+      <div class="card p-7 sm:p-8 bg-black text-white border-black reveal">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 L13.5 8.5 L20 10 L13.5 11.5 L12 18 L10.5 11.5 L4 10 L10.5 8.5 Z"/></svg>
+          </div>
+          <span class="font-bold uppercase tracking-wider text-xs">CLAUDE CODE</span>
+        </div>
+        <p class="text-white/85 leading-relaxed">
+          답만 주는 게 아니라, <strong>내 컴퓨터에서 직접 작업</strong>까지 해줍니다.
+        </p>
+        <ul class="mt-4 space-y-2 text-[0.95rem] text-white/75">
+          <li class="flex gap-2"><span class="text-white">→</span> 파일을 직접 만들고 수정</li>
+          <li class="flex gap-2"><span class="text-white">→</span> 웹사이트를 직접 열고 정보 수집</li>
+          <li class="flex gap-2"><span class="text-white">→</span> 데이터를 직접 정리하고 저장</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Use cases -->
+    <div class="mt-16 reveal">
+      <h3 class="font-extrabold text-xl sm:text-2xl tracking-tight mb-2">예를 들면, 이런 게 가능해요</h3>
+      <p class="text-[#666]">한 마디만 하면, 알아서 처리해 줍니다.</p>
+    </div>
+
+    <div class="mt-8 grid md:grid-cols-3 gap-5 reveal-stagger">
+      <div class="usecase-card card p-6 reveal">
+        <div class="font-mono text-[0.7rem] tracking-widest text-[#999] mb-3">CASE 01 · CONTENT</div>
+        <div class="text-[#888] text-sm mb-2">내가 한 말:</div>
+        <p class="font-semibold mb-5 leading-relaxed">"이번 주 휴대폰 트렌드 보고 유튜브 스크립트 1개 써줘"</p>
+        <div class="text-[#888] text-sm mb-2">Claude가 한 일:</div>
+        <ul class="space-y-1.5 text-[0.9rem] text-[#444]">
+          <li>✓ 트렌드 사이트 5곳 자동 검색</li>
+          <li>✓ 주제 후보 5개 도출</li>
+          <li>✓ 1,200자 스크립트 초안 작성</li>
+          <li>✓ 썸네일 카피 3개 함께 제안</li>
+        </ul>
+      </div>
+      <div class="usecase-card card p-6 reveal">
+        <div class="font-mono text-[0.7rem] tracking-widest text-[#999] mb-3">CASE 02 · OFFICE</div>
+        <div class="text-[#888] text-sm mb-2">내가 한 말:</div>
+        <p class="font-semibold mb-5 leading-relaxed">"바탕화면에 있는 영수증 사진들 월별로 정리해줘"</p>
+        <div class="text-[#888] text-sm mb-2">Claude가 한 일:</div>
+        <ul class="space-y-1.5 text-[0.9rem] text-[#444]">
+          <li>✓ 폴더 안 사진 47장 자동 인식</li>
+          <li>✓ 날짜·금액 추출</li>
+          <li>✓ 월별 폴더로 자동 이동</li>
+          <li>✓ 엑셀 가계부 함께 생성</li>
+        </ul>
+      </div>
+      <div class="usecase-card card p-6 reveal">
+        <div class="font-mono text-[0.7rem] tracking-widest text-[#999] mb-3">CASE 03 · RESEARCH</div>
+        <div class="text-[#888] text-sm mb-2">내가 한 말:</div>
+        <p class="font-semibold mb-5 leading-relaxed">"경쟁사 5곳의 가격이랑 후기 찾아서 비교표 만들어줘"</p>
+        <div class="text-[#888] text-sm mb-2">Claude가 한 일:</div>
+        <ul class="space-y-1.5 text-[0.9rem] text-[#444]">
+          <li>✓ 5개 사이트 직접 방문</li>
+          <li>✓ 가격·후기 데이터 추출</li>
+          <li>✓ 비교표(엑셀) 자동 생성</li>
+          <li>✓ 시사점 3가지 정리</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="divider"></div>
+</section>
+
+<!-- ============ Section: Auto-install Flow ============ -->
+<section id="flow" class="bg-white">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
+    <div class="max-w-3xl reveal">
+      <span class="tag mb-5">설치 흐름</span>
+      <h2 class="font-black tracking-tighter text-3xl sm:text-5xl leading-[1.1]">
+        진짜로<br>3단계면 끝나요.
+      </h2>
+      <p class="mt-5 text-base sm:text-lg text-[#555] leading-relaxed">
+        나머지는 <strong>Cowork</strong>가 알아서 합니다. 코드를 직접 칠 필요가 전혀 없어요.
+      </p>
+    </div>
+
+    <div class="mt-14 grid md:grid-cols-3 gap-5 reveal-stagger">
+      <!-- Step 1 -->
+      <div class="card p-7 sm:p-8 flex flex-col reveal">
+        <div class="flex items-center justify-between mb-7">
+          <span class="num-badge">1</span>
+          <span class="text-xs font-semibold tracking-widest text-[#999]">STEP 01</span>
+        </div>
+        <h3 class="font-extrabold text-xl sm:text-2xl tracking-tight">Claude Desktop 앱 설치</h3>
+        <p class="mt-3 text-[#555] text-[0.95rem] leading-relaxed">
+          공식 사이트에서 <strong>다운로드 버튼</strong> 한 번만 눌러서 설치하면 끝.
+          이미 설치되어 있으면 바로 다음 단계로.
+        </p>
+        <a href="https://claude.ai/download" target="_blank" rel="noopener" class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold border-b border-black pb-0.5 self-start hover:gap-2 transition-[gap]">
+          공식 다운로드 페이지 →
+        </a>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="card p-7 sm:p-8 flex flex-col reveal">
+        <div class="flex items-center justify-between mb-7">
+          <span class="num-badge">2</span>
+          <span class="text-xs font-semibold tracking-widest text-[#999]">STEP 02</span>
+        </div>
+        <h3 class="font-extrabold text-xl sm:text-2xl tracking-tight">컴퓨터 사용 — 허용</h3>
+        <p class="mt-3 text-[#555] text-[0.95rem] leading-relaxed">
+          Claude Desktop 앱이 <strong>내 컴퓨터를 다룰 수 있게</strong> 권한을 켜줍니다. 한 번만 하면 끝.
+        </p>
+        <div class="mt-6 rounded-xl border border-[#e5e5e5] bg-[#fafafa] p-4">
+          <div class="copy-block text-[#222] leading-relaxed">
+            프로필 › 설정 › 데스크탑 앱(일반)<br>
+            › 컴퓨터 사용 › <strong>허용</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="card p-7 sm:p-8 flex flex-col reveal">
+        <div class="flex items-center justify-between mb-7">
+          <span class="num-badge">3</span>
+          <span class="text-xs font-semibold tracking-widest text-[#999]">STEP 03</span>
+        </div>
+        <h3 class="font-extrabold text-xl sm:text-2xl tracking-tight">파일 드래그 + 프롬프트</h3>
+        <p class="mt-3 text-[#555] text-[0.95rem] leading-relaxed">
+          패키지 안의 <code class="font-mono text-[0.85em] bg-[#f5f5f5] px-1.5 py-0.5 rounded">CLAUDE-RUNBOOK.md</code>를 채팅창에 드래그하고, 정해진 문장을 붙여넣은 뒤 <strong>Enter</strong>.
+        </p>
+        <div class="mt-6 inline-flex items-center gap-2 self-start text-sm font-semibold text-[#333]">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+          이후엔 질문에 답만 하면 끝
+        </div>
+      </div>
+    </div>
+
+    <p class="mt-12 text-sm text-[#666] reveal">
+      ※ 설치 도중 막히면 Cowork에게 "<strong>어디서 막혔는지 확인하고 이어서 진행해줘</strong>"라고 말해보세요. 대부분의 문제는 자동으로 해결됩니다.
+    </p>
+  </div>
+  <div class="divider"></div>
+</section>
+
+<!-- ============ Section: Quick Start ============ -->
+<section id="quickstart" class="bg-[#fafafa]">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
+    <div class="max-w-3xl reveal">
+      <span class="tag mb-5">🚀 빠른 시작 (4단계)</span>
+      <h2 class="font-black tracking-tighter text-3xl sm:text-5xl leading-[1.1]">
+        지금 화면을 보면서<br>그대로 따라하세요.
+      </h2>
+      <p class="mt-5 text-base sm:text-lg text-[#555]">
+        패키지를 받았다면, 아래 4단계만 하면 Cowork가 나머지를 다 알아서 해줍니다.
+      </p>
+    </div>
+
+    <div class="mt-14 grid lg:grid-cols-[1.15fr_1fr] gap-10 lg:gap-14 items-start">
+      <!-- Left: 4 steps list -->
+      <ol class="space-y-6 reveal-stagger">
+        <li class="flex gap-5 reveal">
+          <span class="num-badge shrink-0">1</span>
+          <div>
+            <h4 class="font-extrabold text-lg sm:text-xl tracking-tight">컴퓨터 사용 권한 켜기 <span class="text-sm font-medium text-[#888]">(최초 1회)</span></h4>
+            <p class="mt-2 text-[#555] text-[0.95rem] leading-relaxed">
+              Claude Desktop 앱 → <strong>프로필 → 설정 → 데스크탑 앱(일반) → 컴퓨터 사용 → 허용</strong>.
+              이미 켜둔 적 있으면 그냥 다음 단계로.
+            </p>
+          </div>
+        </li>
+        <li class="flex gap-5 reveal">
+          <span class="num-badge shrink-0">2</span>
+          <div>
+            <h4 class="font-extrabold text-lg sm:text-xl tracking-tight">Cowork 모드로 들어가기</h4>
+            <p class="mt-2 text-[#555] text-[0.95rem] leading-relaxed">
+              앱 왼쪽 상단의 탭 — <strong>Chat / Cowork / Code</strong> — 중에서 <strong>Cowork</strong>를 클릭하세요. 오른쪽 화면이 그 모습이에요.
+            </p>
+          </div>
+        </li>
+        <li class="flex gap-5 reveal">
+          <span class="num-badge shrink-0">3</span>
+          <div>
+            <h4 class="font-extrabold text-lg sm:text-xl tracking-tight">RUNBOOK 파일 드래그</h4>
+            <p class="mt-2 text-[#555] text-[0.95rem] leading-relaxed">
+              ZIP 안의 <code class="font-mono text-[0.85em] bg-white border border-[#e5e5e5] px-1.5 py-0.5 rounded">CLAUDE-RUNBOOK.md</code> 파일을 <strong>채팅창 안으로 끌어다 놓기</strong> (드래그 앤 드롭).
+            </p>
+          </div>
+        </li>
+        <li class="flex gap-5 reveal">
+          <span class="num-badge shrink-0">4</span>
+          <div>
+            <h4 class="font-extrabold text-lg sm:text-xl tracking-tight">시작 프롬프트 붙여넣고 Enter</h4>
+            <p class="mt-2 text-[#555] text-[0.95rem] leading-relaxed">
+              USER-GUIDE.md에 있는 <strong>시작 프롬프트</strong>를 복사해서 채팅창에 붙여넣고 Enter. 이후엔 Cowork가 묻는 질문에 답만 하시면 됩니다.
+            </p>
+          </div>
+        </li>
+      </ol>
+
+      <!-- Right: Cowork wireframe mockup with animation -->
+      <div class="lg:sticky lg:top-24 reveal">
+        <div class="mockup-window">
+          <div class="mockup-titlebar">
+            <span class="mockup-dot"></span>
+            <span class="mockup-dot"></span>
+            <span class="mockup-dot"></span>
+            <span class="ml-3 text-[11px] font-semibold tracking-wider text-[#666]">CLAUDE DESKTOP</span>
+          </div>
+          <div class="p-5 sm:p-6">
+            <div class="flex items-center gap-2 mb-5 overflow-x-auto no-scrollbar">
+              <span class="tab-pill">Chat</span>
+              <span class="tab-pill active">Cowork</span>
+              <span class="tab-pill">Code</span>
+            </div>
+
+            <!-- Animated drop zone -->
+            <div class="drop-zone">
+              <svg class="drop-file-icon mx-auto mb-3" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 3v4a1 1 0 0 0 1 1h4"/>
+                <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/>
+                <path d="M12 11v6"/>
+                <path d="M9 14l3-3 3 3"/>
+              </svg>
+              <p class="font-semibold text-[0.95rem]">CLAUDE-RUNBOOK.md</p>
+              <p class="text-xs text-[#666] mt-1">파일을 여기에 드래그</p>
+            </div>
+
+            <!-- Animated chat input -->
+            <div class="mt-4 border border-[#e5e5e5] rounded-2xl p-3 flex items-center gap-2 bg-[#fafafa] overflow-hidden">
+              <span class="copy-block text-[#000] truncate">
+                <span class="typing-line">RUNBOOK 따라서 설치해줘</span><span class="blink-caret"></span>
+              </span>
+              <span class="ml-auto flex items-center justify-center w-8 h-8 rounded-full bg-black text-white shrink-0 send-btn-anim">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>
+              </span>
+            </div>
+
+            <p class="mt-4 text-xs text-[#666] text-center">
+              ↑ 실제 화면은 이렇게 생겼어요
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Time estimate box -->
+    <div class="mt-16 border border-black rounded-2xl p-6 sm:p-8 grid sm:grid-cols-[auto_1fr] gap-6 items-center reveal">
+      <div class="flex items-center gap-3">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="13" r="8"/>
+          <path d="M12 9v4l2.5 2.5"/>
+          <path d="M9 2h6"/>
+        </svg>
+        <span class="text-xs font-bold tracking-[0.2em] uppercase">예상 소요 시간</span>
+      </div>
+      <div>
+        <div class="font-black text-xl sm:text-2xl tracking-tight">예상 소요 시간</div>
+        <div class="mt-1 text-[#666] text-[0.95rem]">30~60분 — 인터뷰·다운로드·세팅 자동 완료</div>
+        <div class="mt-3 text-sm text-[#888]">
+          설치 도중 막히면 Cowork에게 "문제 확인하고 이어서 진행해줘" 라고 말하세요.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="divider"></div>
+</section>
+
+<!-- ============ Section: Package Contents ============ -->
+<section id="package" class="bg-white">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
+    <div class="max-w-3xl reveal">
+      <span class="tag-muted tag mb-5">📦 패키지 안에 뭐가 있나요?</span>
+      <h2 class="font-black tracking-tighter text-3xl sm:text-5xl leading-[1.1]">
+        파일 3개. <br class="sm:hidden">역할이 명확합니다.
+      </h2>
+      <p class="mt-5 text-base sm:text-lg text-[#555]">
+        헷갈리지 않게 한 번만 짚고 가면, 그 다음부터는 Cowork가 알아서 합니다.
+      </p>
+    </div>
+
+    <div class="mt-14 grid md:grid-cols-2 gap-5 max-w-3xl reveal-stagger">
+      <!-- File 1 -->
+      <div class="card p-7 sm:p-8 flex flex-col reveal">
+        <div class="flex items-center justify-between">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 3v4a1 1 0 0 0 1 1h4"/>
+            <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/>
+            <path d="M9 13h6"/><path d="M9 17h6"/><path d="M9 9h2"/>
+          </svg>
+          <span class="tag tag-muted">먼저 읽기</span>
+        </div>
+        <h3 class="mt-5 font-mono font-bold text-xl tracking-tight">USER-GUIDE.md</h3>
+        <p class="mt-3 text-[#555] text-[0.95rem] leading-relaxed flex-1">
+          <strong>당신이 읽는 사용자 가이드.</strong>
+          제일 먼저 이 파일을 열면 전체 흐름과 시작 프롬프트가 정리되어 있어요.
+        </p>
+        <div class="mt-6 pt-5 border-t border-[#e5e5e5] text-xs font-semibold text-[#888]">FOR YOU — READ FIRST</div>
+      </div>
+
+      <!-- File 2 -->
+      <div class="card p-7 sm:p-8 flex flex-col bg-black text-white border-black reveal">
+        <div class="flex items-center justify-between">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 3v4a1 1 0 0 0 1 1h4"/>
+            <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/>
+            <path d="M8 13l2 2 4-4"/>
+          </svg>
+          <span class="tag tag-invert">실행 파일</span>
+        </div>
+        <h3 class="mt-5 font-mono font-bold text-xl tracking-tight">CLAUDE-RUNBOOK.md</h3>
+        <p class="mt-3 text-white/80 text-[0.95rem] leading-relaxed flex-1">
+          <strong>Cowork가 읽고 자동 실행하는 파일.</strong>
+          이 파일을 채팅창에 드래그하기만 하면 됩니다. 절대 수정하지 마세요.
+        </p>
+        <div class="mt-6 pt-5 border-t border-white/20 text-xs font-semibold text-white/60">FOR COWORK — DO NOT EDIT</div>
+      </div>
+    </div>
+
+    <p class="mt-10 text-sm text-[#666] reveal">
+      이 두 파일이 핵심이에요. 이 외에도 <strong>Harness 템플릿(직업별 4종)</strong>, <strong>RTK·LLM WIKI 토큰 경량화</strong>, <strong>대표 MCP 2종</strong>, <strong>공식 문서·명령어·모범사례</strong>가 함께 들어있고, Cowork가 알아서 사용합니다.
+    </p>
+  </div>
+  <div class="divider"></div>
+</section>
+
+<!-- ============ Section: Features ============ -->
+<section id="features" class="bg-[#fafafa]">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
+    <div class="max-w-3xl reveal">
+      <span class="tag mb-5">✓ 무엇이 들어있나요</span>
+      <h2 class="font-black tracking-tighter text-3xl sm:text-5xl leading-[1.1]">
+        토큰 경량화부터<br>도메인 특화까지.
+      </h2>
+      <p class="mt-5 text-base sm:text-lg text-[#555] leading-relaxed">
+        Claude Code 기본 세팅뿐 아니라, <strong>직업·전문 영역</strong>에 맞춘 Harness 가이드와 토큰 경량화 옵션까지 한 번에 적용됩니다.
+      </p>
+    </div>
+
+    <div class="mt-14 grid md:grid-cols-2 gap-4 reveal-stagger">
+      <div class="card p-6 flex items-start gap-4 reveal">
+        <div class="font-black text-2xl tracking-tighter w-10 shrink-0">01</div>
+        <div>
+          <h4 class="font-extrabold text-lg tracking-tight">Claude Code 공식 문서</h4>
+          <p class="mt-1.5 text-[#555] text-[0.93rem] leading-relaxed">최신 공식 문서 링크가 정리되어 있고, Cowork가 필요할 때마다 가져와서 학습합니다.</p>
+        </div>
+      </div>
+      <div class="card p-6 flex items-start gap-4 reveal">
+        <div class="font-black text-2xl tracking-tighter w-10 shrink-0">02</div>
+        <div>
+          <h4 class="font-extrabold text-lg tracking-tight">Claude Code 명령어 모음</h4>
+          <p class="mt-1.5 text-[#555] text-[0.93rem] leading-relaxed">자주 쓰는 슬래시 커맨드, 단축키, CLI 옵션 — 한 페이지에 정리.</p>
+        </div>
+      </div>
+      <div class="card p-6 flex items-start gap-4 reveal">
+        <div class="font-black text-2xl tracking-tighter w-10 shrink-0">03</div>
+        <div>
+          <h4 class="font-extrabold text-lg tracking-tight">Claude Code 모범사례집</h4>
+          <p class="mt-1.5 text-[#555] text-[0.93rem] leading-relaxed">실전에서 검증된 워크플로우와 자주 하는 실수 가이드.</p>
+        </div>
+      </div>
+      <div class="card p-6 flex items-start gap-4 reveal">
+        <div class="font-black text-2xl tracking-tighter w-10 shrink-0">04</div>
+        <div>
+          <h4 class="font-extrabold text-lg tracking-tight">CLAUDE.md 작성 규칙</h4>
+          <p class="mt-1.5 text-[#555] text-[0.93rem] leading-relaxed">프로젝트마다 자동으로 CLAUDE.md를 만들어주는 마스터 템플릿.</p>
+        </div>
+      </div>
+      <div class="card p-6 flex items-start gap-4 md:col-span-2 border-black reveal">
+        <div class="font-black text-2xl tracking-tighter w-10 shrink-0">05</div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <h4 class="font-extrabold text-lg tracking-tight">Harness 세팅 가이드</h4>
+            <span class="tag" style="font-size:0.65rem;padding:3px 9px;">도메인 특화</span>
+          </div>
+          <p class="mt-1 text-[#555] text-[0.93rem] leading-relaxed">
+            <strong>4가지 직업군 템플릿</strong>이 들어있어요.
+            <span class="inline-block mt-1.5">콘텐츠 크리에이터 · 개발자 · 마케터·기획자 · 일반 업무 자동화 — 본인 분야 1개를 고르면 그에 맞춘 워크플로우가 자동 적용됩니다.</span>
+          </p>
+        </div>
+      </div>
+      <div class="card p-6 flex items-start gap-4 reveal">
+        <div class="font-black text-2xl tracking-tighter w-10 shrink-0">06</div>
+        <div>
+          <h4 class="font-extrabold text-lg tracking-tight">RTK 세팅 — 토큰 경량화</h4>
+          <p class="mt-1.5 text-[#555] text-[0.93rem] leading-relaxed">불필요한 컨텍스트를 자동으로 잘라내서 비용·속도를 30~60% 절감.</p>
+        </div>
+      </div>
+      <div class="card p-6 flex items-start gap-4 reveal">
+        <div class="font-black text-2xl tracking-tighter w-10 shrink-0">07</div>
+        <div>
+          <h4 class="font-extrabold text-lg tracking-tight">LLM WIKI 세팅 — 토큰 경량화</h4>
+          <p class="mt-1.5 text-[#555] text-[0.93rem] leading-relaxed">자주 쓰는 지식을 작은 위키로 분리, 호출 시점에만 가져와 더 효율적으로.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MCP highlight -->
+    <div class="mt-10 card border-black p-7 sm:p-9 grid lg:grid-cols-[auto_1fr_auto] gap-6 items-center reveal">
+      <div class="font-black text-3xl sm:text-4xl tracking-tighter">+1</div>
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+          <h4 class="font-extrabold text-lg sm:text-xl tracking-tight">대표 MCP 2가지 — 1개 선택</h4>
+          <span class="tag" style="font-size:0.65rem;padding:3px 9px;">CHOOSE 1</span>
+        </div>
+        <p class="text-[#555] text-[0.95rem] leading-relaxed">
+          <strong>Filesystem</strong>(파일 자유 접근) 또는 <strong>Playwright</strong>(웹 자동 탐색) 중 1개.
+          Cowork가 사용 목적을 묻고 자동으로 설치해 줍니다.
+        </p>
+      </div>
+      <a href="claude-code-package.zip" download="claude-code-package.zip" class="btn btn-primary px-6 py-3 text-sm whitespace-nowrap">패키지 받기 →</a>
+    </div>
+  </div>
+  <div class="divider"></div>
+</section>
+
+<!-- ============ Section: FAQ ============ -->
+<section id="faq" class="bg-white">
+  <div class="max-w-4xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
+    <div class="reveal">
+      <span class="tag-muted tag mb-5">FAQ · 자주 묻는 질문</span>
+      <h2 class="font-black tracking-tighter text-3xl sm:text-5xl leading-[1.1]">
+        궁금한 거,<br>먼저 풀어드릴게요.
+      </h2>
+    </div>
+
+    <div class="mt-12 divide-y divide-[#e5e5e5] border-y border-[#e5e5e5] reveal-stagger">
+      <details class="reveal py-5">
+        <summary class="flex items-center justify-between gap-4">
+          <span class="font-bold text-base sm:text-lg">코딩 진짜 한 줄도 몰라도 돼요?</span>
+          <span class="faq-plus text-2xl font-light shrink-0">+</span>
+        </summary>
+        <div class="faq-content mt-3 text-[#555] leading-relaxed text-[0.95rem]">
+          네, 정말로 안 해도 됩니다. <strong>Cowork가 직접 컴퓨터를 제어해서</strong> 설치를 해주기 때문에, 사용자는 권한 요청을 승인하고 질문에 답만 하면 돼요.
+          설치 후에도 <strong>"엑셀 파일 정리해줘", "유튜브 스크립트 써줘"</strong> 같은 일상 언어로 사용하시면 됩니다.
+        </div>
+      </details>
+
+      <details class="reveal py-5">
+        <summary class="flex items-center justify-between gap-4">
+          <span class="font-bold text-base sm:text-lg">Claude Desktop이랑 Claude Code는 뭐가 달라요?</span>
+          <span class="faq-plus text-2xl font-light shrink-0">+</span>
+        </summary>
+        <div class="faq-content mt-3 text-[#555] leading-relaxed text-[0.95rem]">
+          <strong>Claude Desktop</strong>은 ChatGPT처럼 대화하는 앱이에요. <strong>Claude Code</strong>는 거기에 "내 컴퓨터를 직접 다루기" 기능이 추가된 강력한 버전입니다.
+          이 패키지는 Claude Desktop의 <strong>Cowork 모드</strong>를 이용해서, 코드를 모르는 분도 Claude Code를 쉽게 설치할 수 있게 만들어 줍니다.
+        </div>
+      </details>
+
+      <details class="reveal py-5">
+        <summary class="flex items-center justify-between gap-4">
+          <span class="font-bold text-base sm:text-lg">비용이 들어요? 결제 정보 입력해야 돼요?</span>
+          <span class="faq-plus text-2xl font-light shrink-0">+</span>
+        </summary>
+        <div class="faq-content mt-3 text-[#555] leading-relaxed text-[0.95rem]">
+          <strong>이 패키지 자체는 무료</strong>입니다. 가입·결제·이메일 입력 모두 필요 없어요.
+          Claude Code 사용 자체는 Anthropic의 <strong>Claude Pro/Max 구독</strong>이나 API 사용량에 따라 비용이 발생할 수 있는데, 이건 Anthropic에 직접 결제하시는 부분이에요. 이 패키지를 받는 데는 한 푼도 안 듭니다.
+        </div>
+      </details>
+
+      <details class="reveal py-5">
+        <summary class="flex items-center justify-between gap-4">
+          <span class="font-bold text-base sm:text-lg">Mac이랑 Windows 둘 다 되나요?</span>
+          <span class="faq-plus text-2xl font-light shrink-0">+</span>
+        </summary>
+        <div class="faq-content mt-3 text-[#555] leading-relaxed text-[0.95rem]">
+          <strong>네, 모두 됩니다.</strong> Linux도 됩니다.
+          복구 스크립트만 OS별로 두 개 들어있고(.sh / .ps1), Cowork가 알아서 본인 컴퓨터에 맞는 걸 사용해요.
+        </div>
+      </details>
+
+      <details class="reveal py-5">
+        <summary class="flex items-center justify-between gap-4">
+          <span class="font-bold text-base sm:text-lg">Cowork가 컴퓨터를 제어한다는데, 안전해요?</span>
+          <span class="faq-plus text-2xl font-light shrink-0">+</span>
+        </summary>
+        <div class="faq-content mt-3 text-[#555] leading-relaxed text-[0.95rem]">
+          네. <strong>모든 행동마다 사용자 승인을 받게</strong> 되어 있어요. Cowork가 "이 폴더 접근해도 될까요?", "이 명령어 실행할까요?" 식으로 한 번씩 묻습니다. 마음에 안 들면 거절하면 됩니다.
+          또한 RUNBOOK에는 "<strong>시스템 폴더 건드리지 마라</strong>", "<strong>비밀번호 묻지 마라</strong>" 같은 안전 규칙이 처음부터 들어있어요.
+        </div>
+      </details>
+
+      <details class="reveal py-5">
+        <summary class="flex items-center justify-between gap-4">
+          <span class="font-bold text-base sm:text-lg">설치 도중 뭔가 막혔어요. 어떻게 해요?</span>
+          <span class="faq-plus text-2xl font-light shrink-0">+</span>
+        </summary>
+        <div class="faq-content mt-3 text-[#555] leading-relaxed text-[0.95rem]">
+          <strong>1순위:</strong> Cowork에 "<em>어디서 막혔는지 확인하고 이어서 진행해줘</em>"라고 말하세요. 대부분의 문제는 자동으로 해결됩니다.<br>
+          <strong>2순위:</strong> Claude Desktop을 한 번 껐다 켜고 RUNBOOK 드래그부터 다시 시작.<br>
+          <strong>3순위:</strong> 그래도 안 되면 USER-GUIDE.md 안에 있는 "막혔을 때" 섹션을 확인하세요.
+        </div>
+      </details>
+
+      <details class="reveal py-5">
+        <summary class="flex items-center justify-between gap-4">
+          <span class="font-bold text-base sm:text-lg">제 직업이 4가지(콘텐츠/개발/마케팅/일반)에 안 들어가요.</span>
+          <span class="faq-plus text-2xl font-light shrink-0">+</span>
+        </summary>
+        <div class="faq-content mt-3 text-[#555] leading-relaxed text-[0.95rem]">
+          <strong>"기타 — 직접 입력"</strong>을 고르시면, Cowork가 본인 일을 한 줄로 설명해달라고 한 뒤 가장 가까운 템플릿을 베이스로 <strong>맞춤형 CLAUDE.md</strong>를 만들어 줍니다. 나중에 다시 고르고 싶으면 "도메인 다시 골라줘"라고 말하면 돼요.
+        </div>
+      </details>
+
+      <details class="reveal py-5">
+        <summary class="flex items-center justify-between gap-4">
+          <span class="font-bold text-base sm:text-lg">설치 끝나면 뭐부터 해보면 좋아요?</span>
+          <span class="faq-plus text-2xl font-light shrink-0">+</span>
+        </summary>
+        <div class="faq-content mt-3 text-[#555] leading-relaxed text-[0.95rem]">
+          터미널에 <code class="font-mono bg-[#f5f5f5] px-1.5 py-0.5 rounded text-[0.85em]">claude</code>라고 쳐서 시작한 뒤, <strong>본인 일과 관련된 일상적인 부탁</strong>을 평소처럼 해보세요.
+          예: "<em>다운로드 폴더에서 7일 지난 파일 정리해줘</em>", "<em>이 PDF 5장 짜리로 요약해줘</em>", "<em>어제 회의록 정리해서 슬랙에 올릴 수 있게 다듬어줘</em>" 같은 식으로요.
+        </div>
+      </details>
+    </div>
+  </div>
+  <div class="divider"></div>
+</section>
+
+<!-- ============ Section: Final CTA ============ -->
+<section id="download" class="bg-black text-white relative overflow-hidden">
+  <div class="absolute inset-0 opacity-20 pointer-events-none">
+    <div class="hero-blob b1" style="background: #fff; top: -150px; right: -100px; opacity: 0.08;"></div>
+    <div class="hero-blob b2" style="background: #fff; top: 30%; left: -100px; opacity: 0.06;"></div>
+  </div>
+
+  <div class="relative max-w-6xl mx-auto px-5 sm:px-8 py-24 sm:py-32">
+    <div class="max-w-3xl">
+      <span class="tag tag-invert mb-6 reveal">START NOW</span>
+      <h2 class="font-black tracking-tighter text-4xl sm:text-6xl lg:text-7xl leading-[1.05] reveal">
+        지금 받고,<br>30분 뒤엔 끝나있어요.
+      </h2>
+      <p class="mt-7 text-lg sm:text-xl text-white/80 leading-relaxed reveal">
+        가입도, 결제도, 이메일도 안 받습니다. 그냥 다운로드하시고 USER-GUIDE.md를 여세요.<br>
+        Cowork가 묻는 질문에만 답하면 끝입니다.
+      </p>
+
+      <div class="mt-10 flex flex-wrap items-center gap-3 reveal">
+        <a href="claude-code-package.zip" download="claude-code-package.zip" class="btn btn-invert btn-pulse px-8 py-4 text-base font-bold">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14"/><path d="M5 12l7 7 7-7"/><path d="M5 21h14"/></svg>
+          무료 패키지 다운로드
+        </a>
+        <a href="#quickstart" class="btn btn-ghost-invert px-8 py-4 text-base">설치 방법 다시 보기</a>
+      </div>
+      <p class="mt-4 text-sm text-white/60 reveal">파일 17개 · 약 27KB · 가입 없음</p>
+
+      <div class="mt-14 pt-10 border-t border-white/20 grid sm:grid-cols-3 gap-6 text-sm reveal-stagger">
+        <div class="reveal">
+          <div class="text-white/60 uppercase tracking-widest text-[0.7rem] font-semibold mb-2">난이도</div>
+          <div class="font-semibold text-base">코딩 0줄 OK</div>
+        </div>
+        <div class="reveal">
+          <div class="text-white/60 uppercase tracking-widest text-[0.7rem] font-semibold mb-2">설치 방식</div>
+          <div class="font-semibold text-base">Cowork가 자동 진행</div>
+        </div>
+        <div class="reveal">
+          <div class="text-white/60 uppercase tracking-widest text-[0.7rem] font-semibold mb-2">예상 시간</div>
+          <div class="font-semibold text-base">30~60분</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Footer ============ -->
+<footer class="bg-black text-white/60 border-t border-white/15">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between text-xs">
+    <div>© <span id="year"></span> Claude Code 자동 설치 패키지 · 코딩을 모르는 모두를 위해</div>
+    <div class="flex flex-wrap gap-5">
+      <a href="#what" class="hover:text-white">소개</a>
+      <a href="#flow" class="hover:text-white">설치 흐름</a>
+      <a href="#quickstart" class="hover:text-white">빠른 시작</a>
+      <a href="#faq" class="hover:text-white">FAQ</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Footer year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Intersection Observer scroll-reveal
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const allReveals = document.querySelectorAll('.reveal');
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
+    allReveals.forEach(el => io.observe(el));
+    // Safety net: after 6s, force-reveal anything still hidden (covers fast scrolls,
+    // headless browsers, or ad blockers that interfere with the observer).
+    setTimeout(() => {
+      allReveals.forEach(el => el.classList.add('is-in'));
+    }, 6000);
+  } else {
+    allReveals.forEach(el => el.classList.add('is-in'));
+  }
+
+  // Count-up numbers
+  function animateCount(el, target, duration = 1200) {
+    const start = 0;
+    const startTime = performance.now();
+    function tick(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(start + (target - start) * eased);
+      if (t < 1) requestAnimationFrame(tick);
+      else el.textContent = target;
+    }
+    requestAnimationFrame(tick);
+  }
+  if (!reduceMotion) {
+    const cio = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const target = parseInt(entry.target.getAttribute('data-count-to'), 10);
+          animateCount(entry.target, target);
+          cio.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+    document.querySelectorAll('.count-up').forEach(el => cio.observe(el));
+  } else {
+    document.querySelectorAll('.count-up').forEach(el => {
+      el.textContent = el.getAttribute('data-count-to');
+    });
+  }
+</script>
+
+</body>
+</html>
